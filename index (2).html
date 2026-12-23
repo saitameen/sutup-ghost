@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0A">
+<title>Setup Ghost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0A0A0A;--panel:#141414;--line:#262626;--text:#E7E7E7;--muted:#929292;--accent:#C7A66A;--green:#55B887;--red:#D96A70}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}
+body{font-family:Inter,"IBM Plex Sans Arabic",sans-serif;font-size:14px;line-height:1.45}
+button,input{font:inherit}
+header{height:62px;padding:0 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#0A0A0A}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:28px;height:28px;border:1px solid #555;display:grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:.04em}
+.brand-title{font-size:15px;font-weight:600;letter-spacing:.01em}.brand-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.header-right{font-size:11px;color:var(--muted);letter-spacing:.04em}
+main{max-width:1500px;margin:0 auto;padding:18px 22px 24px;display:grid;gap:14px}
+.actionbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid var(--line)}
+button,.file-button{border:1px solid #454545;background:#191919;color:var(--text);padding:9px 13px;min-height:38px;border-radius:3px;font-size:12px;font-weight:600;cursor:pointer}
+button:hover,.file-button:hover{border-color:#777;background:#202020}
+button.primary{background:var(--accent);border-color:var(--accent);color:#111}
+button.primary:hover{background:#d4b77e;border-color:#d4b77e}
+button:disabled{opacity:.42;cursor:not-allowed}
+input[type=file]{display:none}
+.file-button{display:inline-flex;align-items:center}
+.status{margin-left:auto;color:var(--muted);font-size:11px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,.85fr);gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:3px;min-width:0}
+.panel-head{min-height:42px;padding:11px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-title{font-size:11px;font-weight:700;letter-spacing:.08em;color:#C8C8C8}
+.panel-body{padding:12px}
+.views{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,.8fr);gap:12px}
+.view-title{font-size:10px;letter-spacing:.08em;color:var(--muted);margin:0 0 7px}
+.stage{position:relative;width:100%;aspect-ratio:4/3;background:#050505;border:1px solid #303030;overflow:hidden}
+.stage video,.stage img,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#video,#poseCanvas,#ghost{transform:scaleX(-1)}
+#poseCanvas{pointer-events:none}
+#ghost{pointer-events:none;mix-blend-mode:screen}
+#three{display:block;width:100%;height:100%}
+.camera-stage{min-height:250px}
+.skeleton-stage{aspect-ratio:4/3}
+.stage-placeholder{position:absolute;inset:0;display:grid;place-items:center;color:#777;font-size:11px;pointer-events:none}
+.quick-tools{margin-top:12px;padding:10px 11px;border:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tool{min-width:0}.tool label{display:flex;justify-content:space-between;gap:8px;color:#BDBDBD;font-size:10px;margin-bottom:6px}.tool output{color:var(--text);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.readings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.reading{padding:9px 10px;border:1px solid var(--line);background:#101010}.reading strong{display:block;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.reading span{font-size:10px;color:var(--muted)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tab{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);padding:10px 14px;min-height:39px}
+.tab[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
+.tab-panel[hidden]{display:none}
+.section-grid{display:grid;gap:12px}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.setting{border:1px solid var(--line);padding:11px;background:#101010}
+.setting label{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#C7C7C7;margin-bottom:8px}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+tbody tr:last-child td{border-bottom:0}
+.good{color:var(--green)}.bad{color:var(--red)}.neutral{color:var(--muted)}
+.status-word{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.04em}
+.status-word::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.history-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}
+.history-item:last-child{border-bottom:0}
+.history-meta{color:var(--muted);margin-top:3px}
+.notice{font-size:10px;color:#999;padding:8px 1px 0}
+.ar{font-family:"IBM Plex Sans Arabic",Inter,sans-serif}
+[dir=rtl]{text-align:right}
+@media(max-width:900px){main{padding:14px}.workspace{grid-template-columns:1fr}.views{grid-template-columns:minmax(0,1.6fr) minmax(220px,.8fr)}}
+@media(max-width:620px){
+ header{height:auto;min-height:58px;padding:10px 12px}.header-right{max-width:110px;text-align:right;font-size:9px}
+ main{padding:10px;gap:11px}.actionbar{display:grid;grid-template-columns:1fr 1fr}.actionbar button,.actionbar .file-button{width:100%;justify-content:center;min-height:44px}.status{grid-column:1/-1;margin:2px 0 0}
+ .views{grid-template-columns:1fr}.camera-stage{aspect-ratio:4/3;min-height:0}.skeleton-stage{aspect-ratio:4/3;max-height:360px}
+ .quick-tools{grid-template-columns:1fr 1fr;gap:13px}.readings{gap:6px}.reading{padding:8px}.reading strong{font-size:16px}
+ .settings-grid{grid-template-columns:1fr}.tab{flex:1;padding:10px 6px;font-size:11px}
+ .panel-body{padding:10px}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="mark">SG</div><div><div class="brand-title">Setup Ghost</div><div class="brand-sub">Positioning guidance prototype</div></div></div>
+ <div class="header-right">RESEARCH PROTOTYPE</div>
+</header>
+<main>
+ <section class="actionbar" aria-label="Session actions">
+  <button class="primary" id="start">Start camera + AI</button>
+  <button id="stop" disabled>Stop camera</button>
+  <label class="file-button">Upload reference<input id="file" type="file" accept="image/*"></label>
+  <button id="setRef" disabled>Capture reference pose</button>
+  <button id="save" disabled>Save session</button>
+  <span id="status" class="status" role="status">Camera not started</span>
+ </section>
+
+ <section class="workspace">
+  <div class="panel">
+   <div class="panel-head"><span class="panel-title">LIVE POSITIONING</span><span class="muted" style="font-size:10px">CAMERA INPUT</span></div>
+   <div class="panel-body">
+    <div class="views">
+     <div><div class="view-title">CAMERA / REFERENCE OVERLAY</div><div class="stage camera-stage"><video id="video" playsinline muted></video><img id="ghost" hidden><canvas id="poseCanvas"></canvas><div class="stage-placeholder" id="cameraPlaceholder">Camera feed will appear here</div></div></div>
+     <div><div class="view-title">LIVE 3D SKELETON</div><div class="stage skeleton-stage"><canvas id="three"></canvas></div></div>
+    </div>
+    <div class="quick-tools" aria-label="Overlay controls">
+     <div class="tool"><label for="opacity">Opacity <output id="opacityV">35%</output></label><input id="opacity" type="range" min="0" max="100" value="35"></div>
+     <div class="tool"><label for="scale">Scale <output id="scaleV">100%</output></label><input id="scale" type="range" min="70" max="140" value="100"></div>
+     <div class="tool"><label for="x">Horizontal <output id="xV">0</output></label><input id="x" type="range" min="-100" max="100" value="0"></div>
+     <div class="tool"><label for="y">Vertical <output id="yV">0</output></label><input id="y" type="range" min="-100" max="100" value="0"></div>
+    </div>
+    <div class="readings">
+     <div class="reading"><strong id="count">—</strong><span>Visible landmarks</span></div>
+     <div class="reading"><strong id="confidence">—</strong><span>Mean visibility</span></div>
+     <div class="reading"><strong id="matches">—</strong><span>Angles in tolerance</span></div>
+    </div>
+    <div class="notice">Prototype only. Not a substitute for IGRT or SGRT.</div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <div class="panel-head"><span class="panel-title">WORKSPACE</span></div>
+   <div class="panel-body">
+    <nav class="tabs" role="tablist" aria-label="Workspace sections">
+     <button class="tab" role="tab" id="tab-live" aria-selected="true" aria-controls="view-live">Live</button>
+     <button class="tab" role="tab" id="tab-comparison" aria-selected="false" aria-controls="view-comparison">Comparison</button>
+     <button class="tab" role="tab" id="tab-settings" aria-selected="false" aria-controls="view-settings">Settings</button>
+    </nav>
+    <section class="tab-panel" id="view-live" role="tabpanel" aria-labelledby="tab-live">
+     <div class="section-grid">
+      <div><div class="view-title">CURRENT SESSION</div><p class="muted" style="font-size:11px;margin:0">Start the camera, align the volunteer with the reference image, then capture a reference pose to enable angle comparison.</p></div>
+      <div><div class="view-title">REFERENCE STATUS</div><div id="referenceStatus" style="font-size:12px;color:var(--muted)">No reference pose captured.</div></div>
+     </div>
+    </section>
+    <section class="tab-panel" id="view-comparison" role="tabpanel" aria-labelledby="tab-comparison" hidden>
+     <div class="section-grid">
+      <div><div class="view-title">JOINT ANGLE COMPARISON</div><div class="table-wrap"><table><thead><tr><th>Joint</th><th>Reference</th><th>Current</th><th>Difference</th><th>Confidence</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="neutral">Capture a reference pose to compare.</td></tr></tbody></table></div></div>
+      <div><div class="view-title">SAVED SESSIONS</div><div id="sessions" class="muted">No sessions saved.</div><button id="clear" style="margin-top:10px">Clear sessions</button></div>
+     </div>
+    </section>
+    <section class="tab-panel" id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+     <div class="section-grid">
+      <div><div class="view-title">ANALYSIS PARAMETERS</div><div class="settings-grid">
+       <div class="setting"><label for="tol">Angle tolerance <output id="tolV">10°</output></label><input id="tol" type="range" min="2" max="30" value="10"></div>
+       <div class="setting"><label for="vis">Visibility threshold <output id="visV">0.60</output></label><input id="vis" type="range" min="30" max="95" value="60"></div>
+      </div></div>
+      <div><div class="view-title">TECHNICAL NOTES</div><p class="muted" style="font-size:11px;margin:0">Angle tolerance is a configurable demonstration parameter, not a clinically validated acceptance limit. Monocular pose estimation is affected by viewpoint, occlusion and perspective.</p></div>
+     </div>
+    </section>
+   </div>
+  </div>
+ </section>
+</main>
+<script>
+(()=>{const tabs=[...document.querySelectorAll('[role="tab"]')];function activate(tab){tabs.forEach(t=>{const on=t===tab;t.setAttribute('aria-selected',String(on));document.getElementById(t.getAttribute('aria-controls')).hidden=!on})}tabs.forEach(t=>t.addEventListener('click',()=>activate(t)));})();
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import {PoseLandmarker,FilesetResolver} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const $=id=>document.getElementById(id),video=$('video'),canvas=$('poseCanvas'),ctx=canvas.getContext('2d'),ghost=$('ghost');
+let model,stream,frame=0,latest=null,reference=null,last=0;
+const defs=[['Left elbow',11,13,15],['Right elbow',12,14,16],['Left shoulder',13,11,23],['Right shoulder',14,12,24],['Left hip',11,23,25],['Right hip',12,24,26],['Left knee',23,25,27],['Right knee',24,26,28]];
+const links=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[0,11],[0,12]];
+function angle(a,b,c){let u=[a.x-b.x,a.y-b.y],v=[c.x-b.x,c.y-b.y],d=(u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v)||1);return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI}
+function getAngles(lm){let o={};for(let [n,a,b,c] of defs)if([lm[a],lm[b],lm[c]].every(p=>(p.visibility??1)>=+$('vis').value/100))o[n]=angle(lm[a],lm[b],lm[c]);return o}
+function resize(){let r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=r.width*d;canvas.height=r.height*d;ctx.setTransform(d,0,0,d,0,0)}new ResizeObserver(resize).observe(canvas);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x07101c);const cam=new THREE.PerspectiveCamera(42,1,.1,100);cam.position.set(0,0,5);
+const renderer=new THREE.WebGLRenderer({canvas:$('three'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));scene.add(new THREE.HemisphereLight(0xffffff,0x334455,2));let light=new THREE.DirectionalLight(0xffffff,2);light.position.set(2,3,4);scene.add(light);
+const group=new THREE.Group();scene.add(group);const orbit=new OrbitControls(cam,renderer.domElement);orbit.enableDamping=true;
+let joints=[],bones=[];for(let i=0;i<33;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),new THREE.MeshStandardMaterial({color:0x39d98a}));group.add(m);joints.push(m)}
+for(let i=0;i<links.length;i++){let m=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,1,8),new THREE.MeshStandardMaterial({color:0x56c8e8}));group.add(m);bones.push(m)}
+function draw3D(lm){if(!lm)return;let p=lm.map(q=>new THREE.Vector3((.5-q.x)*3,(.5-q.y)*3,-(q.z||0)*1.5));p.forEach((q,i)=>{joints[i].position.copy(q);joints[i].visible=(lm[i].visibility??1)>.3;joints[i].material.color.set((lm[i].visibility??1)>.6?0x39d98a:0xff5c70)});links.forEach(([a,b],i)=>{let v=new THREE.Vector3().subVectors(p[b],p[a]),m=bones[i];m.position.copy(p[a]).add(p[b]).multiplyScalar(.5);m.scale.set(1,v.length(),1);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());m.material.color.set((lm[a].visibility??1)>.6&&(lm[b].visibility??1)>.6?0x56c8e8:0xff5c70)})}
+function draw2D(lm){let w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);if(!lm)return;ctx.lineWidth=3;links.forEach(([a,b])=>{if((lm[a].visibility??1)<.25||(lm[b].visibility??1)<.25)return;ctx.strokeStyle=lm[a].visibility>.6&&lm[b].visibility>.6?'#39d98a':'#ff5c70';ctx.beginPath();ctx.moveTo(lm[a].x*w,lm[a].y*h);ctx.lineTo(lm[b].x*w,lm[b].y*h);ctx.stroke()});lm.forEach(p=>{if((p.visibility??1)<.25)return;ctx.fillStyle=p.visibility>.6?'#39d98a':'#ff5c70';ctx.beginPath();ctx.arc(p.x*w,p.y*h,4,0,7);ctx.fill()})}
+function aIdx(n){return defs.find(x=>x[0]===n)?.[1]??0}function bIdx(n){return defs.find(x=>x[0]===n)?.[2]??0}function cIdx(n){return defs.find(x=>x[0]===n)?.[3]??0}
+function dashboard(lm){let visible=lm.filter(p=>(p.visibility??1)>=+$('vis').value/100).length,conf=lm.reduce((s,p)=>s+(p.visibility??0),0)/lm.length;$('count').textContent=visible+'/33';$('confidence').textContent=Math.round(conf*100)+'%';let a=getAngles(lm),base=reference?.angles||{},html='',good=0,total=0;for(let [n,v] of Object.entries(a)){if(base[n]===undefined){html+=`<tr><td>${n}</td><td>—</td><td>${v.toFixed(1)}°</td><td>—</td><td><span class="neutral">Awaiting ref</span> <span class="muted">${Math.round(Math.min(lm[aIdx(n)].visibility??0,lm[bIdx(n)].visibility??0,lm[cIdx(n)].visibility??0)*100)}%</span></td></tr>`;continue}let d=v-base[n],ok=Math.abs(d)<=+$('tol').value;total++;if(ok)good++;html+=`<tr><td>${n}</td><td>${base[n].toFixed(1)}°</td><td>${v.toFixed(1)}°</td><td>${d>0?'+':''}${d.toFixed(1)}°</td><td><span class="status-word ${ok?'good':'bad'}">${ok?'MATCH':'CHECK'}</span> <span class="muted">${Math.round(Math.min(lm[aIdx(n)].visibility??0,lm[bIdx(n)].visibility??0,lm[cIdx(n)].visibility??0)*100)}%</span></td></tr>`}$('rows').innerHTML=html||'<tr><td colspan="5">Insufficient visible landmarks</td></tr>';$('matches').textContent=total?good+'/'+total:'—'}
+async function loop(){if(!model||video.readyState<2)return;let t=performance.now();if(t-last>60){last=t;let r=model.detectForVideo(video,t);latest=r.landmarks?.[0]||null;draw2D(latest);draw3D(latest);if(latest)dashboard(latest)}frame=requestAnimationFrame(loop)}
+$('start').onclick=async()=>{try{$('status').textContent='Loading model…';let vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');model=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=stream;await video.play();const ph=document.getElementById('cameraPlaceholder');if(ph)ph.hidden=true;$('start').disabled=true;$('stop').disabled=false;$('setRef').disabled=false;$('save').disabled=false;$('status').textContent='Camera + AI active';resize();loop()}catch(e){$('status').textContent='Unable to start';alert('Camera/AI failed. Open via HTTPS (or localhost), allow camera access, and use a modern browser. '+e.message)}};
+$('stop').onclick=()=>{cancelAnimationFrame(frame);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;const ph=document.getElementById('cameraPlaceholder');if(ph)ph.hidden=false;$('start').disabled=false;$('stop').disabled=true;$('status').textContent='Camera stopped'};
+$('setRef').onclick=()=>{if(!latest)return alert('No pose detected yet');reference={angles:getAngles(latest),landmarks:latest};dashboard(latest);$('status').textContent='Reference pose captured'};
+$('file').onchange=e=>{let f=e.target.files[0];if(f){ghost.src=URL.createObjectURL(f);ghost.hidden=false;ghost.style.opacity=+$('opacity').value/100;updateGhost()}};
+function updateGhost(){let s=+$('scale').value/100,x=+$('x').value,y=+$('y').value;ghost.style.opacity=+$('opacity').value/100;ghost.style.transform=`translate(${x/4}px,${y/4}px) scale(${s}) scaleX(-1)`;$('opacityV').textContent=$('opacity').value+'%';$('scaleV').textContent=$('scale').value+'%';$('xV').textContent=$('x').value;$('yV').textContent=$('y').value;$('tolV').textContent=$('tol').value+'°';$('visV').textContent=(+$('vis').value/100).toFixed(2)}
+['opacity','scale','x','y','tol','vis'].forEach(id=>$(id).oninput=()=>{updateGhost();if(latest)dashboard(latest)});
+$('save').onclick=()=>{if(!latest)return;let arr=JSON.parse(localStorage.getItem('sg_sessions')||'[]');arr.unshift({date:new Date().toISOString(),angles:getAngles(latest),reference:reference?.angles||null});localStorage.setItem('sg_sessions',JSON.stringify(arr.slice(0,20)));showSessions()};
+function showSessions(){let a=JSON.parse(localStorage.getItem('sg_sessions')||'[]');$('sessions').innerHTML=a.length?a.map(s=>`<div style="padding:7px;border-bottom:1px solid #2b4057">${new Date(s.date).toLocaleString()} · ${Object.keys(s.angles).length} angles · ${s.reference?'reference linked':'no reference'}</div>`).join(''):'No sessions saved.'}
+$('clear').onclick=()=>{if(confirm('Clear local sessions?')){localStorage.removeItem('sg_sessions');showSessions()}};showSessions();updateGhost();
+function animate(){requestAnimationFrame(animate);let w=$('three').clientWidth,h=$('three').clientHeight;cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setSize(w,h,false);orbit.update();renderer.render(scene,cam)}animate();
+</script>
+<script>
+(()=>{const video=document.getElementById('video'),placeholder=document.getElementById('cameraPlaceholder'),start=document.getElementById('start'),stop=document.getElementById('stop');start.addEventListener('click',()=>{setTimeout(()=>{if(video.srcObject){placeholder.hidden=true}},1200)});stop.addEventListener('click',()=>{placeholder.hidden=false});const refStatus=document.getElementById('referenceStatus'),capture=document.getElementById('setRef');capture.addEventListener('click',()=>{setTimeout(()=>{refStatus.textContent='Reference pose captured for this session.'},0)});})();
+</script>
+</body></html>
